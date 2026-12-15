@@ -1,0 +1,35 @@
+# QMS Finality Monitor 2.1
+
+[Live dashboard](https://qms-finality-monitor.vercel.app) · [Measurement history](https://github.com/bars26/qms-finality-monitor/blob/measurements/history.json) · [Collector runs](https://github.com/bars26/qms-finality-monitor/actions)
+
+An independent read-only dashboard for QMS Testnet (19480). Distinguish a successful receipt from inclusion in a finalized block. No wallet, signature, deposit or API key required. English and Turkish interfaces.
+
+## Try it
+Open the dashboard and select Sample #2. The historical transaction should have a receipt but no measured duration. Keep the tab visible to observe new blocks. Compare the current gap with the rolling archive. Download session observations as JSON. Testnet resets may invalidate examples.
+
+- [FinalityProbe](https://testnet.qmsscan.io/address/0xf444ea2ec170f1777ca49f596f9ef447bf463e95) · deployment block 127412
+- [Sample 2](https://testnet.qmsscan.io/tx/0xf95248b07f4e5fc184e516995b0c580cd6c2ab36bd07c8553fb7ff11df1f4afe) · block 127425
+- [Network details](https://docs.qms.finance/onboarding/)
+
+## Local development
+Use Node.js 24. No installed packages are required for the dashboard.
+
+    node monitor.test.mjs
+    node server.mjs
+
+Open http://127.0.0.1:4199/ in a browser. Local archive reads use the public measurements branch. To test one independent observation, run node collect.mjs history.json. Keep that local output outside the main branch.
+
+## How measurements work
+The dashboard polls latest and finalized roughly every six seconds while visible. A separate GitHub Actions job targets minutes 07, 22, 37 and 52 UTC and watches one newly observed head at a time. GitHub may delay or skip runs. Public schedules can be disabled after 60 days of inactivity. The actions log shows actual runs. Archived observations survive browser closure and laptop shutdown. Only time, public height, gap, RPC duration, status and observed delay enter the archive. The latest JSON covers seven days. Older public commits remain in Git history.
+
+Delay runs from the first observation of a head to the first observation of a finalized height at or above that head with a matching canonical hash. Timing includes polling uncertainty and RPC latency. A single provider is trusted. This is neither a consensus guarantee nor a transaction submission timer. Missed blocks, already finalized heads, provider outages, long interruptions and inconsistent samples do not enter the duration statistics.
+
+Green bars show median and violet markers show nearest-rank P95 over one-hour or six-hour buckets. Blank buckets have no valid sample. Summary statistics use all valid observations in the window. P95 is unstable with small samples. The current session retains 200 valid samples and 600 observations in memory. Refreshing clears that session.
+
+## Warnings and privacy
+On-screen warnings flag a gap of at least five blocks, three recent consecutive observations of at least 45 seconds, a request taking at least five seconds, failed collection or archive freshness over one hour. These are dashboard heuristics. No external notifications are sent.
+
+A hash entered in the transaction field travels to the hosting server and QMS RPC and may appear in request logs. Use public test transactions only. The session download omits the submitted transaction hash. Deployment uses the public directory and two read-only serverless handlers. The measurements branch is for data only.
+
+## Türkçe
+Panelde Örnek kayıt #2 ile işlem sonucu ve kesinleşmeyi karşılaştırın. Üst grafik, bilgisayar kapalıyken de toplanan ölçümleri gösterir. Alt grafik yalnız açık sekmenin oturumuna aittir. Duraklat düğmesi bulut ölçümlerini durdurmaz. Mor çizgi P95, yeşil sütun medyandır. Boşluklar geçerli örnek olmadığını gösterir. Uyarılar panelde görünür.
