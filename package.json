@@ -1,0 +1,7 @@
+{
+  "name": "qms-finality-monitor",
+  "private": true,
+  "version": "2.1.0",
+  "engines": {"node": ">=22.12.0"},
+  "scripts": {"start": "node server.mjs", "test": "node monitor.test.mjs"}
+}
