@@ -1,0 +1,1 @@
+{"outputDirectory":"public","installCommand":"echo No runtime dependencies","buildCommand":"echo Static client","headers":[{"source":"/(.*)","headers":[{"key":"X-Frame-Options","value":"DENY"},{"key":"Content-Security-Policy","value":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'"}]}]}
