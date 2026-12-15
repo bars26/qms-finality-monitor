@@ -1,0 +1,39 @@
+name: QMS testnet observations
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/observe.yml']
+permissions:
+  contents: write
+concurrency:
+  group: qms-history
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read public blocks and publish rolling measurements
+        run: |
+          set -euo pipefail
+          if git ls-remote --heads origin refs/heads/measurements > "$RUNNER_TEMP/refs"; then
+            if test -s "$RUNNER_TEMP/refs"; then
+              git fetch --depth=1 origin refs/heads/measurements
+              git worktree add --detach "$RUNNER_TEMP/data" FETCH_HEAD
+            else
+              git worktree add --detach "$RUNNER_TEMP/data" HEAD
+              git -C "$RUNNER_TEMP/data" switch --orphan measurements
+            fi
+          else
+            exit 1
+          fi
+          node collect.mjs "$RUNNER_TEMP/data/history.json"
+          cd "$RUNNER_TEMP/data"
+          git add history.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Record QMS testnet observation"
+          git push origin HEAD:refs/heads/measurements
