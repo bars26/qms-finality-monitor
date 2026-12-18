@@ -1,4 +1,4 @@
-# QMS Finality Monitor 3.0
+# QMS Finality Monitor 3.1
 
 [Live dashboard](https://qms-finality-monitor.vercel.app) · [Measurement history](https://github.com/bars26/qms-finality-monitor/blob/measurements/history.json) · [Collector runs](https://github.com/bars26/qms-finality-monitor/actions)
 
@@ -21,6 +21,7 @@ Use Node.js 24. No installed packages are required for the dashboard.
 
     node monitor.test.mjs
     node report.test.mjs
+    node network.test.mjs
     node server.mjs
 
 Open http://127.0.0.1:4199/ in a browser. Local archive reads use the public measurements branch. To test one independent observation, run node collect.mjs history.json. Keep that local output outside the main branch.
@@ -39,3 +40,6 @@ A hash entered in the transaction field travels to the hosting server and QMS RP
 
 ## Türkçe
 Panelde Örnek kayıt #2 ile işlem sonucu ve kesinleşmeyi karşılaştırın. Üst grafik, bilgisayar kapalıyken de toplanan ölçümleri gösterir. Alt grafik yalnız açık sekmenin oturumuna aittir. Duraklat düğmesi bulut ölçümlerini durdurmaz. Mor çizgi P95, yeşil sütun medyandır. Boşluklar geçerli örnek olmadığını gösterir. Uyarılar panelde görünür.
+
+## Network Observatory
+The preview adds a read-only /api/network endpoint. Three public QMS Scan v2 feeds (stats, stats/charts/transactions and transactions) refresh every five minutes while visible. Each feed can fail independently. The chart uses 14 calendar dates ending on the latest available date before today (UTC). Missing days suppress weekly totals for the affected window. Total addresses are cumulative. The last transaction page samples up to 50 mined transactions and counts distinct senders, successful direct creations and top contract targets including attempted calls. Internal creations are not counted. The sample is neither daily active users nor an application ranking. No sender list or transaction hash is returned by this endpoint.

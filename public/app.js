@@ -1,3 +1,4 @@
+import {initNetwork} from './network.mjs'
 import {updateReport} from './report.mjs'
 import {Monitor,stats} from './metrics.mjs'
 const $=id=>document.getElementById(id),m=new Monitor(),input=document.querySelector('input'),scan='https://testnet.qmsscan.io/'
@@ -149,3 +150,5 @@ $('day').onclick=()=>{period=24;trend()}
 $('week').onclick=()=>{period=168;trend()}
 render();tick();loadTrend()
 setInterval(()=>{if(!document.hidden)loadTrend()},300000)
+
+initNetwork()
