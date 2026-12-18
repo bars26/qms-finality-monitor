@@ -2,7 +2,7 @@ import history from './api/history.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import handler from './api/status.mjs'
-const files=new Map([['/','text/html'],['/app.js','text/javascript'],['/style.css','text/css'],['/metrics.mjs','text/javascript']])
+const files=new Map([['/report.mjs','text/javascript'],['/','text/html'],['/app.js','text/javascript'],['/style.css','text/css'],['/metrics.mjs','text/javascript']])
 http.createServer((req,res)=>{
  const path=req.url.split('?')[0]
  if(path==='/api/history')return history(req,res)

@@ -15,6 +15,12 @@ export default async function history(req,res){
   const [cloud,git]=await Promise.all([archive,backup].map(url=>load(url).catch(()=>null)))
   if(!cloud&&!git){res.statusCode=503;return res.end('[]')}
   const now=Date.now()
+  // Missing header = failed request, 0 = reachable but empty in the retained window.
+  for(const [name,input] of [['Cloudflare',cloud],['GitHub',git]]){
+    if(!input)continue
+    const times=input.map(r=>r.at).filter(at=>at>=now-604800000&&at<=now)
+    res.setHeader('X-QMS-'+name,String(Math.max(0,...times)))
+  }
   const rows=new Map()
   for(const row of [...(git||[]),...(cloud||[])]){
     if(row.at>=now-604800000&&row.at<=now+30000)rows.set(row.at,row)

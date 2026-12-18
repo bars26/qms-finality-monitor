@@ -1,3 +1,4 @@
+import {updateReport} from './report.mjs'
 import {Monitor,stats} from './metrics.mjs'
 const $=id=>document.getElementById(id),m=new Monitor(),input=document.querySelector('input'),scan='https://testnet.qmsscan.io/'
 let en=false,paused=false,failed=false,last,probe,tx='',result,seen,timer,gen=0,probeAt=0
@@ -88,10 +89,10 @@ setInterval(()=>{if(last&&!paused&&!document.hidden&&Date.now()-last.at>20000)re
 window.onresize=()=>{plot();trend()}
 document.addEventListener('visibilitychange',tick)
 
-let historyRows=[],period=24,archiveState='pending'
+let feeds={},historyRows=[],period=24,archiveState='pending'
 const hours=3600000
 function trend(){
- const now=Date.now(),start=now-period*hours,rows=historyRows.filter(r=>r.at>=start&&r.at<=now),good=rows.filter(r=>r.state==='ok')
+ const now=Date.now(),start=now-period*hours,rows=historyRows.filter(r=>r.at>start&&r.at<=now),good=rows.filter(r=>r.state==='ok')
  const lastRow=rows.at(-1),values=stats(good),wide=period===168
  $('day').setAttribute('aria-pressed',!wide);$('week').setAttribute('aria-pressed',wide)
  $('day').textContent=t('24 saat','24h');$('week').textContent=t('7 gün','7d')
@@ -121,6 +122,7 @@ function trend(){
  ctx.fillStyle='#93a9c0';ctx.fillText(t('şimdi','now'),w-33,h-4)
  $('legend').textContent=t('Yeşil medyan · Mor P95 · Boşlukta geçerli örnek yok','Mint median · Violet P95 · Gaps have no valid samples')+' · '+(wide?'6h':'1h')
  $('lastSample').textContent=lastRow?t('Son kontrol ','Last check ')+new Date(lastRow.at).toLocaleString(en?'en-GB':'tr-TR',{timeZone:'Europe/Istanbul'})+' TSİ':''
+ updateReport(historyRows,now,period,en,feeds,archiveState)
  const warnings=[]
  if(archiveState==='error')warnings.push(t('Arşive erişilemiyor.','Archive unavailable.'))
  if(lastRow&&now-lastRow.at>3600000)warnings.push(t('Arşiv bir saatten eski.','Archive is over an hour old.'))
@@ -136,7 +138,10 @@ async function loadTrend(){
  try{
   const r=await fetch('/api/history',{signal:AbortSignal.timeout(12000)})
   if(!r.ok)throw Error()
-  historyRows=await r.json();archiveState='ready'
+  const data=await r.json()
+  if(!Array.isArray(data))throw Error()
+  feeds=Object.fromEntries(['Cloudflare','GitHub'].map(name=>[name,r.headers.get('X-QMS-'+name)]))
+  historyRows=data;archiveState='ready'
  }catch{archiveState='error'}
  trend()
 }
