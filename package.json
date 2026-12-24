@@ -3,5 +3,5 @@
   "private": true,
   "version": "2.1.0",
   "engines": {"node": ">=22.12.0"},
-  "scripts": {"start": "node server.mjs", "test": "node monitor.test.mjs"}
+  "scripts": {"start": "node server.mjs", "test": "node monitor.test.mjs && node report.test.mjs && node network.test.mjs && node visits.test.mjs"}
 }

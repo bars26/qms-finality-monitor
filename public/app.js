@@ -1,11 +1,12 @@
 import {initNetwork} from './network.mjs'
 import {updateReport} from './report.mjs'
+import {initVisits,renderVisits} from './visits.mjs'
 import {Monitor,stats} from './metrics.mjs'
 const $=id=>document.getElementById(id),m=new Monitor(),input=document.querySelector('input'),scan='https://testnet.qmsscan.io/'
 let en=false,paused=false,failed=false,last,probe,tx='',result,seen,timer,gen=0,probeAt=0
 const t=(a,b)=>en?b:a,time=n=>new Date(n).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul'}),sec=n=>n==null?'—':n.toFixed(1)+' s'
 const labels={
-title:['Ağ görünümü','Network overview'],save:['JSON indir ↓','Export JSON ↓'],chart:['Canlı ölçümler','Live observations'],lag:['Blok farkı','Block gap'],delay:['Gözlenen süre','Observed delay'],basis:['İlk blok gözleminden kesinleşme gözlemine kadar.','First sight of a block to first observation of finality.'],analyze:['İşlem analizi','Transaction analysis'],track:['İzle','Track'],sample:['Örnek kayıt #2','Sample #2'],clear:['Temizle','Clear'],deploy:['Kurulum işlemini incele ↗','Inspect deployment ↗'],recent:['Son kesinleşen örnekler','Recent finalized samples'],block:['Blok','Block'],start:['İlk gözlem','First seen'],end:['Kesinleşme','Finalized'],duration:['Süre','Delay'],none:['İlk ölçüm için yeni bir bloğun kesinleşmesi bekleniyor.','Waiting for a newly observed block to finalize.'],method:['Nasıl ölçüyoruz?','How it works'],info:['Açık sekmede yaklaşık 6 saniyede bir latest ve finalized okunur. Blok özeti eşleşen son 200 örnek kullanılır. İlk görüldüğünde kesinleşmiş bloklar, kesintiler ve 20 saniyeyi aşan sorgu aralıkları ölçüm dışıdır. P95 en yakın üst sıradır. RPC gecikmesi sonucu etkiler. Tek bir RPC gözlemidir, bağımsız güvenlik kanıtı sağlamaz. İşlem kimliği yerel sunucuya ve RPC sağlayıcısına iletilir. Dışa aktarma işlem kimliğini içermez.','The open tab polls latest and finalized about every 6 seconds. Statistics use up to 200 matching block hashes. Already-finalized blocks, interruptions and gaps over 20 seconds are excluded. P95 uses nearest rank. RPC latency affects timing. One RPC is not independent proof. Transaction hashes are sent to the server and RPC and omitted from exports.']}
+title:['Ağ görünümü','Network overview'],save:['JSON indir ↓','Export JSON ↓'],chart:['Canlı ölçümler','Live observations'],lag:['Blok farkı','Block gap'],delay:['Gözlenen süre','Observed delay'],basis:['İlk blok gözleminden kesinleşme gözlemine kadar.','First sight of a block to first observation of finality.'],analyze:['İşlem analizi','Transaction analysis'],track:['İzle','Track'],sample:['Örnek kayıt #2','Sample #2'],clear:['Temizle','Clear'],deploy:['Kurulum işlemini incele ↗','Inspect deployment ↗'],recent:['Son kesinleşen örnekler','Recent finalized samples'],block:['Blok','Block'],start:['İlk gözlem','First seen'],end:['Kesinleşme','Finalized'],duration:['Süre','Delay'],none:['İlk ölçüm için yeni bir bloğun kesinleşmesi bekleniyor.','Waiting for a newly observed block to finalize.'],method:['Nasıl ölçüyoruz?','How it works'],info:['Açık sekmede yaklaşık 6 saniyede bir latest ve finalized okunur. Blok özeti eşleşen son 200 örnek kullanılır. İlk görüldüğünde kesinleşmiş bloklar, kesintiler ve 20 saniyeyi aşan sorgu aralıkları ölçüm dışıdır. P95 en yakın üst sıradır. RPC gecikmesi sonucu etkiler. Tek bir RPC gözlemidir, bağımsız güvenlik kanıtı sağlamaz. İşlem kimliği yerel sunucuya ve RPC sağlayıcısına iletilir. Dışa aktarma işlem kimliğini içermez. Ziyaretçi sayısı, ağ adresi ve tarayıcı bilgisinden üretilen gizli anahtarlı özetle tahmin edilir. Adres ve özet saklanmaz. Sayılmamak için adresin sonuna ?count=off ekle.','The open tab polls latest and finalized about every 6 seconds. Statistics use up to 200 matching block hashes. Already-finalized blocks, interruptions and gaps over 20 seconds are excluded. P95 uses nearest rank. RPC latency affects timing. One RPC is not independent proof. Transaction hashes are sent to the server and RPC and omitted from exports. Visitors are estimated from a keyed hash of network address and browser. Neither the address nor the hash is stored. Add ?count=off to the address to opt out.']}
 function plot(){
  const c=$('live'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio,delay=$('mode').selectedIndex===1
  c.width=w*d;c.height=h*d
@@ -40,7 +41,7 @@ function render(){
  box.textContent=!tx?t('İşlem kimliğini gir veya kontratın ikinci kaydını incele.','Enter a transaction hash or inspect the second record.'):!result?t('Sorgulanıyor…','Checking…'):result.state==='waiting'?t('Makbuz bulunamadı. Ağ ve kimliği kontrol et.','No receipt yet. Check network and hash.'):(result.success?t('Başarılı','Success'):t('Geri alındı','Reverted'))+' · #'+result.height+' · '+result.gas+' gas · '+(result.finalized?t('Kesinleşti','Finalized'):t('Kesinleşme bekleniyor','Awaiting finality'))+' · '+(result.elapsed==null?t('Süre bilinmiyor','Unknown delay'):sec(result.elapsed))
  if(tx&&!result&&(paused||failed))box.textContent=paused?t('İzleme duraklatıldı','Tracking paused'):t('Tekrar denenecek','Retrying soon')
  if(tx){const a=document.createElement('a');a.href=scan+'tx/'+tx;a.rel='noreferrer';a.target='_blank';a.textContent=' '+tx.slice(0,8)+'…'+tx.slice(-6)+' ↗';box.append(a)}
- plot();trend()
+ plot();trend();renderVisits(en)
 }
 async function read(query){
  const r=await fetch('/api/status?'+query,{signal:AbortSignal.timeout(18000)})
@@ -152,3 +153,4 @@ render();tick();loadTrend()
 setInterval(()=>{if(!document.hidden)loadTrend()},300000)
 
 initNetwork()
+initVisits(()=>renderVisits(en))
